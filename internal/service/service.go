@@ -34,6 +34,7 @@ func isMorseCode(s string) bool {
 	return true
 }
 
+//maybe workin?
 /*
 func ConvertToOpposite(data []byte) (string, error) {
 	isText, err := detectText(data)
