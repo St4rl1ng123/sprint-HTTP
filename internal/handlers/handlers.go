@@ -42,7 +42,11 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	r.ParseMultipartForm(32 << 20) //create parsing with limits
+	err := r.ParseMultipartForm(32 << 20) //create parsing with limits
+	if err != nil {
+		http.Error(w, "Не удалось разобрать форму", http.StatusBadRequest)
+		return
+	}
 
 	//get file from form
 	file, handler, err := r.FormFile("file")
@@ -55,7 +59,7 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 	//Read data of file
 	fileData, err := io.ReadAll(file)
 	if err != nil {
-		http.Error(w, "Ошибка при чтении файла", http.StatusInternalServerError)
+		http.Error(w, "Ошибка при чтении файла", http.StatusBadRequest)
 		return
 	}
 
@@ -68,7 +72,7 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 	//giving data in func of module service
 	convertedString, err := service.ConvertToOpposite(inputString)
 	if err != nil {
-		http.Error(w, fmt.Sprintf("Ошибка при конвертации: %v", err), http.StatusInternalServerError)
+		http.Error(w, "Ошибка при конвертации", http.StatusInternalServerError)
 		return
 	}
 	if len(convertedString) == 0 {
@@ -103,7 +107,7 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 
 	jsonResponse, err := json.Marshal(response)
 	if err != nil {
-		http.Error(w, fmt.Sprintf("Ошибка при сериализации JSON: %v", err), http.StatusInternalServerError)
+		http.Error(w, "Ошибка при сериализации JSON", http.StatusInternalServerError)
 		return
 	}
 
