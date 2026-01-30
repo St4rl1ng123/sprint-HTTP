@@ -42,10 +42,12 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	r.ParseMultipartForm(32 << 20) //create parsing with limits
+
 	//get file from form
 	file, handler, err := r.FormFile("file")
 	if err != nil {
-		http.Error(w, fmt.Sprintf("Ошибка получения файла: %v", err), http.StatusInternalServerError)
+		http.Error(w, "Ошибка получения файла", http.StatusBadRequest)
 		return
 	}
 	defer file.Close() //close file
@@ -53,18 +55,24 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 	//Read data of file
 	fileData, err := io.ReadAll(file)
 	if err != nil {
-		http.Error(w, fmt.Sprintf("Ошибка при чтении файла: %v", err), http.StatusInternalServerError)
+		http.Error(w, "Ошибка при чтении файла", http.StatusInternalServerError)
 		return
 	}
 
 	// Bait reverse in string
 	inputString := string(fileData)
+	if len(inputString) == 0 {
+		http.Error(w, "Файл пуст", http.StatusBadRequest)
+	}
 
 	//giving data in func of module service
 	convertedString, err := service.ConvertToOpposite(inputString)
 	if err != nil {
 		http.Error(w, fmt.Sprintf("Ошибка при конвертации: %v", err), http.StatusInternalServerError)
 		return
+	}
+	if len(convertedString) == 0 {
+		http.Error(w, "Конвертация не сработала", http.StatusInternalServerError)
 	}
 
 	// create local file
@@ -99,6 +107,7 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	w.WriteHeader(http.StatusOK)
 	w.Header().Set("Content-Type", "application/json")
 	w.Write(jsonResponse)
 }
