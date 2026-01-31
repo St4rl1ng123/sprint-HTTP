@@ -20,5 +20,3 @@ func main() {
 		logger.Fatal(err)
 	}
 }
-
-//maybe workin

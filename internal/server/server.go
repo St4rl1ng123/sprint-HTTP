@@ -36,5 +36,3 @@ func NewServer(logger *log.Logger) *Server {
 		HTTPServer: server,
 	}
 }
-
-//maybe workin?

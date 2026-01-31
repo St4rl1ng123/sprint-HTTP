@@ -1,9 +1,7 @@
 package handlers
 
 import (
-	"encoding/json"
 	"fmt"
-	"html/template"
 	"io"
 	"net/http"
 	"os"
@@ -14,25 +12,7 @@ import (
 )
 
 func RootHandler(w http.ResponseWriter, r *http.Request) {
-	templateFile, err := os.Open("index.html")
-	if err != nil {
-		http.Error(w, "Ошибка при открытии файла index.html", http.StatusInternalServerError)
-		return
-	}
-	defer templateFile.Close() //закрываем файл
-
-	//parsing
-	tmpl, err := template.ParseFiles("index.html")
-	if err != nil {
-		http.Error(w, fmt.Sprintf("Ошшибка при парсинге: %v", err), http.StatusInternalServerError)
-		return
-	}
-
-	//rendering
-	err = tmpl.Execute(w, nil)
-	if err != nil {
-		http.Error(w, fmt.Sprintf("Ошибка при рендеринге: %v", err), http.StatusInternalServerError)
-	}
+	http.ServeFile(w, r, "./index.html")
 }
 
 func UploadHandler(w http.ResponseWriter, r *http.Request) {
@@ -49,7 +29,7 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	//get file from form
-	file, handler, err := r.FormFile("file")
+	file, handler, err := r.FormFile("myFile")
 	if err != nil {
 		http.Error(w, "Ошибка получения файла", http.StatusBadRequest)
 		return
@@ -98,20 +78,6 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//gived back result convertion string to client
-	response := map[string]string{
-		"original":  inputString,
-		"converted": convertedString,
-		"filename":  fileName,
-	}
-
-	jsonResponse, err := json.Marshal(response)
-	if err != nil {
-		http.Error(w, "Ошибка при сериализации JSON", http.StatusInternalServerError)
-		return
-	}
-
+	w.Write([]byte(convertedString))
 	w.WriteHeader(http.StatusOK)
-	w.Header().Set("Content-Type", "application/json")
-	w.Write(jsonResponse)
 }
