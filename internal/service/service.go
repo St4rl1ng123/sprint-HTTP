@@ -1,1 +1,35 @@
 package service
+
+import (
+	"errors"
+
+	"github.com/Yandex-Practicum/go1fl-sprint6-final/pkg/morse"
+)
+
+func ConvertToOpposite(input string) (string, error) {
+	//проверка на пустую строку
+	if len(input) == 0 {
+		return "", errors.New("пустая строка")
+	}
+
+	isMorse := isMorseCode(input)
+
+	//конвертируем
+	if isMorse {
+		return morse.ToText(input), nil
+	} else {
+		return morse.ToMorse(input), nil
+	}
+}
+
+func isMorseCode(s string) bool {
+	for _, char := range s {
+		switch char {
+		case '.', '-', ' ':
+			continue
+		default:
+			return false //если нет символа кода Морзе
+		}
+	}
+	return true
+}
